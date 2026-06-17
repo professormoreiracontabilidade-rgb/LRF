@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Flashcards LRF - Professor Moreira</title>
+<style>
+:root {
+  --azul:#062b63;
+  --azul2:#0d47a1;
+  --dourado:#f6c343;
+  --verde:#1b8f4d;
+  --vermelho:#c62828;
+  --fundo:#eef4ff;
+  --rosa:#ffe4ef;
+  --verso:#dff1ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family: Arial, Helvetica, sans-serif;
+  background: linear-gradient(180deg,#eaf2ff,#f7fbff);
+  min-height:100vh;
+  color:#111;
+}
+.lock{
+  position:fixed; inset:0; z-index:1000;
+  background:linear-gradient(160deg,#061b3a,#0d47a1 55%,#f6c343);
+  display:flex; align-items:center; justify-content:center;
+  padding:18px;
+}
+.lock-card{
+  width:min(460px,100%);
+  background:#fff;
+  border-radius:24px;
+  padding:26px 20px;
+  box-shadow:0 20px 60px rgba(0,0,0,.35);
+  border:5px solid var(--dourado);
+  text-align:center;
+}
+.logo{
+  width:92px;height:92px;border-radius:50%;
+  margin:0 auto 12px;
+  background:linear-gradient(135deg,var(--azul),var(--azul2));
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:30px;border:4px solid var(--dourado);
+}
+.lock h1{font-size:24px;color:var(--azul);margin-bottom:8px}
+.lock p{font-size:16px;line-height:1.45;margin-bottom:12px}
+input{
+  width:100%;padding:15px;border:2px solid #b8c6db;border-radius:14px;
+  font-size:18px;margin:8px 0;background:#f9fbff;
+}
+button{
+  border:0;border-radius:16px;padding:14px 16px;
+  font-size:17px;font-weight:800;cursor:pointer;
+  box-shadow:0 5px 12px rgba(0,0,0,.15);
+}
+.primary{width:100%;background:var(--verde);color:#fff;margin-top:10px}
+.warning{font-size:13px;color:#444;margin-top:10px}
+.app{max-width:520px;margin:0 auto;padding:12px 12px 90px}
+.header{
+  background:linear-gradient(135deg,var(--azul),var(--azul2));
+  color:#fff;border-radius:0 0 22px 22px;
+  padding:18px 14px;text-align:center;
+  position:sticky;top:0;z-index:10;box-shadow:0 7px 20px rgba(0,0,0,.18)
+}
+.header h2{font-size:21px;margin-bottom:4px}
+.header small{color:#ffe08a;font-weight:bold}
+.progress-wrap{margin:14px 0 6px;background:#cbd7e8;border-radius:999px;overflow:hidden;height:12px}
+.progress{height:100%;width:0%;background:linear-gradient(90deg,var(--dourado),#28a745);transition:.3s}
+.stats{display:flex;justify-content:space-between;font-size:14px;margin-top:8px;color:#e7f0ff}
+.card-area{perspective:1200px;margin-top:16px}
+.flashcard{
+  min-height:500px;position:relative;transform-style:preserve-3d;
+  transition:transform .55s ease;cursor:pointer;
+}
+.flashcard.flipped{transform:rotateY(180deg)}
+.face{
+  position:absolute;inset:0;border-radius:24px;padding:22px 18px;
+  backface-visibility:hidden;
+  box-shadow:0 12px 28px rgba(0,0,0,.18);
+  border:5px solid var(--azul2);
+  display:flex;flex-direction:column;justify-content:flex-start;
+}
+.front{background:linear-gradient(180deg,var(--rosa),#fff7fb)}
+.back{background:linear-gradient(180deg,var(--verso),#f6fcff);transform:rotateY(180deg)}
+.badge{
+  align-self:flex-start;background:var(--azul);color:#fff;
+  padding:8px 12px;border-radius:999px;font-size:14px;font-weight:900;margin-bottom:14px
+}
+.face h3{font-size:24px;line-height:1.22;color:var(--azul);margin-bottom:14px}
+.face p{font-size:21px;line-height:1.42;font-weight:700}
+.hint{margin-top:auto;font-size:14px;color:#444;text-align:center;padding-top:16px}
+.controls{
+  position:fixed;bottom:0;left:0;right:0;background:#fff;
+  border-top:4px solid var(--azul2);
+  display:flex;gap:8px;justify-content:center;padding:10px;
+  z-index:50;box-shadow:0 -8px 22px rgba(0,0,0,.12)
+}
+.controls button{padding:13px 12px;font-size:15px}
+.blue{background:var(--azul2);color:#fff}
+.gold{background:var(--dourado);color:#111}
+.red{background:var(--vermelho);color:#fff}
+.green{background:var(--verde);color:#fff}
+.grid{
+  margin-top:14px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
+}
+.dot{
+  border:none;border-radius:10px;padding:8px 0;background:#d6e4f7;
+  font-weight:900;color:#123;box-shadow:none;font-size:12px
+}
+.dot.active{background:var(--dourado)}
+.dot.done{background:#9ee4b7}
+.summary{
+  display:none;background:#fff;border:4px solid var(--verde);border-radius:22px;
+  padding:20px;margin-top:16px;text-align:center;
+}
+.summary h2{color:var(--verde);font-size:26px;margin-bottom:8px}
+.summary p{font-size:18px;line-height:1.45}
+@media(max-width:390px){
+  .flashcard{min-height:520px}
+  .face h3{font-size:22px}
+  .face p{font-size:19px}
+  .controls button{font-size:13px;padding:12px 8px}
+}
+@media print{
+  .lock,.controls,.grid{display:none!important}
+  .app{max-width:none;padding:0}
+  .header{position:relative;border-radius:0}
+  .flashcard{break-after:page;min-height:auto;transform:none!important}
+  .face{position:relative;min-height:45vh;margin:10px 0}
+  .back{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="lock" id="lock">
+  <div class="lock-card">
+    <div class="logo">PM</div>
+    <h1>Super Flashcards LRF</h1>
+    <p><b>Curso de Contabilidade Professor Moreira</b></p>
+    <p>Para liberar o material, coloque seu nome e WhatsApp e envie a mensagem ao professor.</p>
+    <input id="nome" placeholder="Seu nome completo">
+    <input id="zap" placeholder="Seu WhatsApp">
+    <button class="primary" onclick="liberar()">Liberar e enviar WhatsApp</button>
+    <div class="warning">Após enviar, volte para esta tela. O conteúdo ficará liberado neste aparelho.</div>
+  </div>
+</div>
+
+<div class="app">
+  <div class="header">
+    <h2>Lei de Responsabilidade Fiscal</h2>
+    <small>LC nº 101/2000 • Super Flashcards Professor Moreira</small>
+    <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+    <div class="stats"><span id="contador"></span><span id="aluno"></span></div>
+  </div>
+
+  <div id="study">
+    <div class="card-area">
+      <div class="flashcard" id="flashcard" onclick="virar()">
+        <div class="face front">
+          <div class="badge" id="tagFront"></div>
+          <h3 id="frontTitle"></h3>
+          <p id="frontText"></p>
+          <div class="hint">Toque no cartão para virar</div>
+        </div>
+        <div class="face back">
+          <div class="badge" id="tagBack">Resposta comentada</div>
+          <h3 id="backTitle"></h3>
+          <p id="backText"></p>
+          <div class="hint">Toque novamente para voltar</div>
+        </div>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="summary" id="summary">
+    <h2>Parabéns!</h2>
+    <p>Você concluiu os Super Flashcards da Lei de Responsabilidade Fiscal.</p>
+    <p><b>Professor Moreira</b> — revisão finalizada com foco em prova.</p>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="blue" onclick="anterior()">◀ Voltar</button>
+  <button class="gold" onclick="virar()">Virar</button>
+  <button class="green" onclick="proximo()">Avançar ▶</button>
+  <button class="red" onclick="reiniciar()">Reiniciar</button>
+</div>
+
+<script>
+const cards = [["LRF — ideia central", "O que a Lei Complementar nº 101/2000 estabelece?", "Normas de finanças públicas voltadas para a responsabilidade na gestão fiscal. Base: planejamento, transparência, prevenção de riscos, correção de desvios e equilíbrio das contas públicas."], ["Art. 1º, §1º", "O que pressupõe a responsabilidade na gestão fiscal?", "Ação planejada e transparente; prevenção de riscos; correção de desvios; cumprimento de metas entre receitas e despesas; obediência a limites e condições."], ["Abrangência da LRF", "Quem é obrigado a cumprir a LRF?", "União, Estados, Distrito Federal e Municípios, incluindo Poder Executivo, Legislativo, Tribunais de Contas, Judiciário, Ministério Público, administração direta, fundos, autarquias, fundações e estatais dependentes."], ["Ente da Federação", "Segundo a LRF, o que é ente da Federação?", "União, cada Estado, o Distrito Federal e cada Município."], ["Empresa controlada", "O que é empresa controlada?", "Sociedade cuja maioria do capital social com direito a voto pertence, direta ou indiretamente, a ente da Federação."], ["Empresa estatal dependente", "O que é empresa estatal dependente?", "Empresa controlada que recebe recursos financeiros do ente controlador para pagamento de pessoal, custeio em geral ou capital, exceto aumento de participação acionária."], ["RCL — conceito", "O que é Receita Corrente Líquida?", "Somatório das receitas correntes, deduzidas parcelas previstas na LRF, como transferências constitucionais/legais e contribuições previdenciárias dos servidores."], ["RCL — apuração", "Como a Receita Corrente Líquida é apurada?", "Somam-se as receitas arrecadadas no mês de referência e nos 11 meses anteriores, excluídas as duplicidades."], ["PPA na LRF", "O que aconteceu com o art. 3º sobre Plano Plurianual?", "Foi vetado. A LRF trata do planejamento, mas o art. 3º, especificamente sobre PPA, não entrou em vigor."], ["LDO — conteúdo", "Segundo a LRF, a LDO disporá também sobre quais temas?", "Equilíbrio entre receitas e despesas; limitação de empenho; controle de custos; avaliação de resultados; condições para transferências a entidades públicas e privadas."], ["Anexo de Metas Fiscais", "O que integra o projeto de LDO?", "O Anexo de Metas Fiscais, com metas anuais de receitas, despesas, resultado nominal, resultado primário e dívida pública para o exercício e os seguintes."], ["Metas Fiscais — conteúdo", "O que o Anexo de Metas Fiscais deve conter?", "Avaliação das metas do ano anterior, demonstrativo das metas anuais, evolução do patrimônio líquido, situação financeira/atuarial e estimativa/compensação da renúncia de receita."], ["Anexo de Riscos Fiscais", "Para que serve o Anexo de Riscos Fiscais?", "Avalia passivos contingentes e outros riscos capazes de afetar as contas públicas, indicando providências caso se concretizem."], ["LDO da União — LC 200/2023", "Quais novidades a LDO da União passou a conter?", "Metas para 3 exercícios seguintes, marco fiscal de médio prazo, efeito sobre a dívida, intervalos de tolerância e impacto fiscal de recomendações de políticas públicas."], ["Meta de resultado primário", "A LDO pode excluir despesas primárias da apuração da meta?", "Não. A LDO não poderá dispor sobre exclusão de quaisquer despesas primárias da apuração da meta de resultado primário."], ["LOA — compatibilidade", "Como deve ser elaborado o projeto de LOA?", "De forma compatível com o PPA, com a LDO e com as normas da LRF."], ["LOA — anexos", "O que a LOA deve conter em anexo?", "Demonstrativo da compatibilidade com metas fiscais, medidas de compensação a renúncias e aumento de despesas obrigatórias, reserva de contingência e estimativas fiscais exigidas."], ["Reserva de contingência", "Qual a finalidade da reserva de contingência na LOA?", "Atender passivos contingentes e outros riscos e eventos fiscais imprevistos. Sua forma de uso e montante são definidos na LDO com base na RCL."], ["Vedação na LOA", "O que é vedado consignar na LOA?", "Crédito com finalidade imprecisa ou com dotação ilimitada."], ["Investimento plurianual", "A LOA pode prever investimento com duração superior a um exercício?", "Sim, desde que esteja previsto no PPA ou em lei que autorize sua inclusão."], ["Programação financeira", "Qual o prazo para o Executivo estabelecer programação financeira e cronograma mensal de desembolso?", "Até 30 dias após a publicação dos orçamentos."], ["Recursos vinculados", "Como devem ser usados os recursos legalmente vinculados?", "Exclusivamente para atender ao objeto da vinculação, ainda que em exercício diverso daquele do ingresso."], ["Limitação de empenho", "Quando ocorre limitação de empenho e movimentação financeira?", "Quando, ao final de um bimestre, a receita puder não comportar o cumprimento das metas de resultado primário ou nominal."], ["Prazo da limitação", "Qual o prazo para os Poderes e o MP promoverem limitação de empenho?", "Nos 30 dias subsequentes à verificação da frustração de receita."], ["Despesas não limitáveis", "Quais despesas não são objeto de limitação de empenho?", "Obrigações constitucionais e legais, serviço da dívida, inovação e desenvolvimento científico/tecnológico custeados por fundo próprio e as ressalvadas pela LDO."], ["Avaliação quadrimestral", "Quando ocorre a demonstração e avaliação das metas fiscais?", "Até o final de maio, setembro e fevereiro, em audiência pública, avaliando cada quadrimestre."], ["Receita pública — requisito essencial", "Qual requisito essencial da responsabilidade fiscal está no art. 11?", "Instituição, previsão e efetiva arrecadação de todos os tributos da competência constitucional do ente."], ["Sanção por não instituir impostos", "O que acontece com ente que não observa a instituição/arrecadação de impostos?", "Fica vedada a realização de transferências voluntárias para esse ente, no que se refere aos impostos."], ["Previsão de receita", "O que deve orientar as previsões de receita?", "Normas técnicas e legais, alterações na legislação, índice de preços, crescimento econômico e outros fatores relevantes."], ["Reestimativa pelo Legislativo", "Quando o Legislativo pode reestimar receita?", "Somente se comprovado erro ou omissão de ordem técnica ou legal."], ["Regra de ouro", "O que diz a regra do art. 12, §2º?", "O montante previsto para operações de crédito não poderá ser superior às despesas de capital constantes do projeto de LOA."], ["Metas bimestrais", "O que o Executivo deve fazer no prazo do art. 8º quanto às receitas?", "Desdobrar as receitas previstas em metas bimestrais de arrecadação."], ["Renúncia de receita", "O que exige a concessão, ampliação ou prorrogação de benefício tributário?", "Estimativa de impacto no exercício de início e nos 2 seguintes, atendimento à LDO e uma condição: não afetar metas ou ter compensação."], ["Compensação da renúncia", "Como pode ocorrer a compensação da renúncia?", "Por aumento de receita: elevação de alíquotas, ampliação da base de cálculo, majoração ou criação de tributo/contribuição."], ["Renúncia — exemplos", "O que a LRF considera renúncia de receita?", "Anistia, remissão, subsídio, crédito presumido, isenção não geral, alteração de alíquota ou base de cálculo e outros benefícios diferenciados."], ["Exceções art. 14", "A regra de renúncia se aplica a todas as alterações tributárias?", "Não. Não se aplica a alterações de alíquotas de II, IE, IPI e IOF, nem ao cancelamento de débito inferior ao custo de cobrança."], ["Art. 14-A", "Qual novidade o art. 14-A trouxe para benefícios tributários a pessoas jurídicas?", "Exige estimativa de beneficiários, prazo de vigência, metas objetivas, impacto regional, transparência, monitoramento e avaliação."], ["Geração de despesa", "O que ocorre com despesa que não atende aos arts. 16 e 17?", "É considerada não autorizada, irregular e lesiva ao patrimônio público."], ["Aumento de despesa", "O que deve acompanhar criação, expansão ou aperfeiçoamento que aumente despesa?", "Estimativa de impacto orçamentário-financeiro e declaração do ordenador sobre adequação à LOA e compatibilidade com PPA e LDO."], ["Condição prévia", "As exigências do art. 16 são condição prévia para quê?", "Empenho, licitação, fornecimento, execução de obras e desapropriação de imóveis urbanos."], ["DOCC", "O que é despesa obrigatória de caráter continuado?", "Despesa corrente derivada de lei, MP ou ato normativo que fixe obrigação legal por período superior a 2 exercícios."], ["DOCC — compensação", "Como compensar aumento de DOCC?", "Por aumento permanente de receita ou redução permanente de despesa, demonstrando que não afetará as metas fiscais."], ["DOCC — exceções", "As exigências de compensação se aplicam a serviço da dívida e revisão geral anual?", "Não. O art. 17, §6º afasta a aplicação para serviço da dívida e reajustamento de remuneração do art. 37, X, da Constituição."], ["Despesa com pessoal", "O que compõe a despesa total com pessoal?", "Gastos com ativos, inativos, pensionistas, mandatos, cargos, funções, empregos, vantagens, subsídios, proventos, pensões, encargos sociais e contribuições previdenciárias."], ["Terceirização substitutiva", "Como são contabilizados contratos de terceirização que substituem servidores?", "Como Outras Despesas de Pessoal."], ["Pessoal — apuração", "Como é apurada a despesa total com pessoal?", "Somando-se a realizada no mês de referência com as dos 11 imediatamente anteriores, pelo regime de competência, independentemente de empenho."], ["Limites globais pessoal", "Quais os limites globais de despesa com pessoal sobre a RCL?", "União: 50%. Estados: 60%. Municípios: 60%."], ["Limites União", "Como se reparte o limite da União?", "Legislativo/TCU 2,5%; Judiciário 6%; Executivo 40,9%; Ministério Público da União 0,6%."], ["Limites Estados", "Como se reparte o limite dos Estados?", "Legislativo/TCE 3%; Judiciário 6%; Executivo 49%; Ministério Público 2%."], ["Limites Municípios", "Como se reparte o limite dos Municípios?", "Legislativo, incluindo Tribunal de Contas do Município quando houver: 6%. Executivo: 54%."], ["Ato nulo — pessoal", "Quando é nulo de pleno direito o ato que aumenta despesa com pessoal?", "Quando não atende às exigências legais, ocorre nos 180 dias anteriores ao fim do mandato ou prevê parcelas após o fim do mandato."], ["Limite prudencial", "O que ocorre se a despesa com pessoal exceder 95% do limite?", "Aplicam-se vedações: aumento, criação de cargo, alteração de carreira, provimento/contratação e hora extra, com ressalvas legais."], ["Excesso de pessoal", "Se a despesa com pessoal ultrapassar o limite, qual o prazo para eliminar o excesso?", "Dois quadrimestres seguintes, sendo pelo menos 1/3 no primeiro."], ["Sanções por excesso de pessoal", "Se não eliminar o excesso, o que o ente ou Poder não poderá fazer?", "Receber transferências voluntárias, obter garantia e contratar operações de crédito, salvo exceções legais."], ["Seguridade social", "Pode criar ou majorar benefício da seguridade sem fonte de custeio?", "Não. É necessária indicação da fonte de custeio total e atendimento ao art. 17."], ["Transferência voluntária", "O que é transferência voluntária?", "Entrega de recursos correntes ou de capital a outro ente, por cooperação, auxílio ou assistência, que não decorra de obrigação constitucional/legal nem seja destinada ao SUS."], ["Transferência voluntária — requisitos", "Quais requisitos principais para receber transferência voluntária?", "Dotação específica, regularidade com o transferidor, prestação de contas, limites de educação/saúde, dívida, operações de crédito, restos a pagar, pessoal e contrapartida."], ["Finalidade pactuada", "O recurso de transferência voluntária pode ser usado para outra finalidade?", "Não. É vedada a utilização em finalidade diversa da pactuada."], ["Setor privado", "Quando pode haver destinação de recursos públicos ao setor privado?", "Com autorização em lei específica, condições da LDO e previsão na LOA ou créditos adicionais."], ["Dívida consolidada", "O que é dívida pública consolidada ou fundada?", "Montante total das obrigações financeiras assumidas em leis, contratos, convênios, tratados ou operações de crédito, para amortização em prazo superior a 12 meses."], ["Dívida mobiliária", "O que é dívida pública mobiliária?", "Dívida representada por títulos emitidos pela União, inclusive Banco Central, Estados e Municípios."], ["Operação de crédito", "O que é operação de crédito?", "Compromisso financeiro como mútuo, abertura de crédito, emissão/aceite de título, aquisição financiada, recebimento antecipado, arrendamento mercantil e assemelhadas."], ["Dívida — apuração", "Quando se apura o montante da dívida consolidada para verificar limite?", "Ao final de cada quadrimestre."], ["Recondução da dívida", "Se a dívida consolidada ultrapassar o limite, qual prazo para recondução?", "Até o término dos três quadrimestres seguintes, reduzindo o excedente em pelo menos 25% no primeiro."], ["Excesso de dívida — restrições", "Enquanto perdurar o excesso de dívida, o ente pode contratar operação de crédito?", "Não, inclusive ARO, salvo operações para pagamento de dívidas mobiliárias, conforme redação atual."], ["Operação de crédito — condições", "Quais condições básicas para contratar operação de crédito?", "Autorização prévia e expressa, inclusão no orçamento, limites do Senado, autorização específica para crédito externo, regra de ouro e demais restrições da LRF."], ["Operação nula", "O que ocorre com operação de crédito feita em desacordo com a LRF?", "É nula, com cancelamento e devolução do principal, vedado pagamento de juros e encargos."], ["Vedações de crédito", "É permitida operação de crédito entre entes da Federação?", "Regra geral: não. É vedada, mesmo por novação, refinanciamento ou postergação de dívida, com exceções previstas."], ["Instituição financeira estatal", "Pode instituição financeira estatal emprestar ao ente que a controla?", "Não. É proibida a operação de crédito entre instituição financeira estatal e o ente controlador na qualidade de beneficiário."], ["Equiparações vedadas", "Quais situações se equiparam a operação de crédito e são vedadas?", "Antecipação de receita de tributo antes do fato gerador, recebimento antecipado de empresa controlada, assunção/confissão de dívida com fornecedor e obrigação sem autorização orçamentária."], ["ARO", "Para que serve a operação de crédito por antecipação de receita orçamentária?", "Para atender insuficiência de caixa durante o exercício financeiro."], ["ARO — regras", "Quais regras essenciais da ARO?", "Só a partir do 10º dia do exercício; liquidação até 10 de dezembro; juros prefixados ou indexados; proibida se houver ARO anterior não resgatada e no último ano de mandato."], ["Banco Central", "O Banco Central pode emitir títulos da dívida pública?", "Não, a partir de dois anos após a publicação da LRF."], ["Garantia", "O que condiciona a concessão de garantia?", "Contragarantia igual ou superior à garantia e adimplência da entidade pleiteante junto ao garantidor e entidades por ele controladas."], ["Garantia acima do limite", "É válida garantia concedida acima dos limites do Senado Federal?", "Não. É nula."], ["Restos a Pagar — art. 42", "O que veda o art. 42 nos últimos dois quadrimestres do mandato?", "Contrair obrigação de despesa que não possa ser cumprida integralmente no mandato ou que fique para o exercício seguinte sem disponibilidade de caixa."], ["Disponibilidade de caixa", "Como são consideradas as despesas para verificar disponibilidade no art. 42?", "Consideram-se os encargos e despesas compromissadas a pagar até o final do exercício."], ["Gestão patrimonial", "Onde devem ser depositadas as disponibilidades de caixa?", "Conforme o art. 164, §3º da Constituição. As disponibilidades previdenciárias ficam em conta separada e aplicadas em condições de mercado."], ["Alienação de bens", "Pode usar receita de capital da alienação de bens para despesa corrente?", "Regra geral: não. Exceção: se destinada por lei aos regimes de previdência social, geral e próprio dos servidores."], ["Novos projetos", "A LOA pode incluir novos projetos livremente?", "Não. Só após adequadamente atendidos os projetos em andamento e as despesas de conservação do patrimônio público."], ["Transparência", "Quais são instrumentos de transparência da gestão fiscal?", "Planos, orçamentos, LDO, prestações de contas, parecer prévio, RREO, RGF e versões simplificadas."], ["Transparência em tempo real", "O que a transparência fiscal exige em meio eletrônico?", "Liberação ao pleno conhecimento da sociedade, em tempo real, de informações pormenorizadas sobre execução orçamentária e financeira."], ["Art. 48-A", "Que informações devem estar disponíveis a qualquer pessoa?", "Na despesa: atos de execução, processo, bem/serviço, beneficiário e licitação. Na receita: lançamento e recebimento de toda receita."], ["Escrituração", "Qual regime a LRF exige para despesa e assunção de compromisso?", "Regime de competência; de forma complementar, apura-se o resultado dos fluxos financeiros pelo regime de caixa."], ["Disponibilidade de caixa — registro", "Como deve constar a disponibilidade de caixa?", "Em registro próprio, identificando recursos vinculados a órgão, fundo ou despesa obrigatória de forma individualizada."], ["Sistema de custos", "A Administração Pública deve manter sistema de custos?", "Sim. O sistema deve permitir avaliação e acompanhamento da gestão orçamentária, financeira e patrimonial."], ["Consolidação nacional", "Até quando a União deve consolidar as contas dos entes?", "Até 30 de junho, com divulgação nacional e por esfera de governo, inclusive em meio eletrônico."], ["RREO", "Quando o Relatório Resumido da Execução Orçamentária é publicado?", "Até 30 dias após o encerramento de cada bimestre."], ["RREO — conteúdo", "O que compõe o RREO?", "Balanço orçamentário e demonstrativos da execução de receitas e despesas por categorias, fontes, grupos, função e subfunção."], ["RREO — demonstrativos", "Quais demonstrativos acompanham o RREO?", "RCL, receitas/despesas previdenciárias, resultados nominal e primário, juros e Restos a Pagar."], ["RGF", "Quando é emitido o Relatório de Gestão Fiscal?", "Ao final de cada quadrimestre, pelos titulares dos Poderes e órgãos referidos no art. 20."], ["RGF — conteúdo", "O que o RGF contém?", "Comparativo com limites de pessoal, dívidas, garantias, operações de crédito e medidas corretivas. No último quadrimestre, caixa e Restos a Pagar."], ["RGF — publicação", "Qual o prazo de publicação do RGF?", "Até 30 dias após o encerramento do período correspondente."], ["Prestação de contas", "As contas do Executivo incluem contas de quais autoridades?", "Além das próprias, incluem contas dos Presidentes dos órgãos do Legislativo e Judiciário e do Chefe do Ministério Público."], ["Parecer prévio", "Qual prazo dos Tribunais de Contas para parecer prévio?", "60 dias do recebimento, salvo outro prazo em constituições estaduais ou leis orgânicas. Municípios pequenos não capitais: 180 dias."], ["Fiscalização", "Quem fiscaliza o cumprimento da LRF?", "Poder Legislativo, com auxílio dos Tribunais de Contas, e sistema de controle interno de cada Poder e do Ministério Público."], ["Alertas do TC", "Quando os Tribunais de Contas devem alertar?", "Quando houver risco de frustração de metas, pessoal acima de 90%, dívida/garantia/operação acima de 90%, inativos acima do limite ou indícios de irregularidade."], ["Municípios pequenos", "O que podem optar municípios com menos de 50 mil habitantes?", "Aplicar algumas verificações semestralmente e divulgar semestralmente RGF e demonstrativos, conforme art. 63."], ["Calamidade pública", "O que ocorre na calamidade pública reconhecida?", "Suspende prazos dos arts. 23, 31 e 70 e dispensa atingimento de resultados fiscais e limitação de empenho, enquanto perdurar a situação."], ["Calamidade nacional", "A calamidade afasta transparência e controle?", "Não. Mesmo com flexibilizações, não afasta transparência, controle e fiscalização."], ["Baixo crescimento", "O que ocorre com prazos dos arts. 23, 31 e 70 em baixo crescimento?", "São duplicados se houver crescimento real baixo ou negativo do PIB por 4 trimestres ou mais."], ["Conselho de gestão fiscal", "Para que serve o conselho de gestão fiscal?", "Acompanhar e avaliar permanentemente a gestão fiscal, harmonizar entes, disseminar boas práticas, padronizar relatórios e divulgar estudos."], ["Denúncia", "Quem pode denunciar descumprimento da LRF?", "Qualquer cidadão, partido político, associação ou sindicato ao Tribunal de Contas e ao Ministério Público."], ["Infrações", "Como são punidas as infrações à LRF?", "Segundo Código Penal, Lei de Crimes de Responsabilidade, Decreto-Lei 201/1967, Lei de Improbidade e demais normas pertinentes."], ["Resumo matador", "Qual é a espinha dorsal da LRF para prova?", "Planejamento + Transparência + Controle + Limites + Responsabilização. Guarde: metas fiscais, RCL, pessoal, dívida, crédito, restos a pagar, RREO e RGF."], ["Pegadinha FGV", "Despesa de capital de alienação de bens pode financiar despesa corrente?", "Não, salvo se destinada por lei aos regimes de previdência social. Essa exceção é muito cobrada."], ["Pegadinha FGV", "RREO e RGF têm a mesma periodicidade?", "Não. RREO é bimestral. RGF é quadrimestral."], ["Pegadinha FGV", "RCL e pessoal usam janela móvel de quantos meses?", "12 meses: mês de referência + 11 anteriores."], ["Pegadinha FGV", "Limite de alerta e limite prudencial são iguais?", "Não. Alerta dos Tribunais de Contas: 90%. Prudencial da despesa com pessoal: 95%."]];
+let i = Number(localStorage.getItem('lrf_card_index') || 0);
+let done = JSON.parse(localStorage.getItem('lrf_done') || '[]');
+const profWhats = "5561985323574";
+
+function init(){
+  const liberado = localStorage.getItem('lrf_liberado');
+  const nome = localStorage.getItem('lrf_nome');
+  if(liberado === 'sim') {
+    document.getElementById('lock').style.display = 'none';
+    document.getElementById('aluno').textContent = nome ? "Aluno: " + nome : "";
+  }
+  renderGrid();
+  render();
+}
+function liberar(){
+  const nome = document.getElementById('nome').value.trim();
+  const zap = document.getElementById('zap').value.trim();
+  if(!nome || !zap){
+    alert("Preencha nome e WhatsApp para liberar.");
+    return;
+  }
+  localStorage.setItem('lrf_liberado','sim');
+  localStorage.setItem('lrf_nome',nome);
+  localStorage.setItem('lrf_zap',zap);
+  const msg = encodeURIComponent("Professor Moreira, eu sou " + nome + " e vou iniciar o Super Flashcard da LRF. Meu WhatsApp é: " + zap);
+  window.open("https://wa.me/" + profWhats + "?text=" + msg, "_blank");
+  document.getElementById('lock').style.display = 'none';
+  document.getElementById('aluno').textContent = "Aluno: " + nome;
+}
+function render(){
+  if(i < 0) i = 0;
+  if(i >= cards.length) {
+    document.getElementById('study').style.display='none';
+    document.getElementById('summary').style.display='block';
+    document.getElementById('progress').style.width='100%';
+    document.getElementById('contador').textContent = cards.length + "/" + cards.length;
+    return;
+  }
+  document.getElementById('study').style.display='block';
+  document.getElementById('summary').style.display='none';
+  document.getElementById('flashcard').classList.remove('flipped');
+  const c = cards[i];
+  document.getElementById('tagFront').textContent = c[0];
+  document.getElementById('frontTitle').textContent = "Pergunta " + (i+1);
+  document.getElementById('frontText').textContent = c[1];
+  document.getElementById('backTitle').textContent = c[0];
+  document.getElementById('backText').textContent = c[2];
+  document.getElementById('contador').textContent = (i+1) + "/" + cards.length;
+  document.getElementById('progress').style.width = (((i+1)/cards.length)*100) + "%";
+  localStorage.setItem('lrf_card_index', i);
+  renderGrid();
+}
+function virar(){
+  if(i >= cards.length) return;
+  document.getElementById('flashcard').classList.toggle('flipped');
+  if(!done.includes(i)) {
+    done.push(i);
+    localStorage.setItem('lrf_done', JSON.stringify(done));
+    renderGrid();
+  }
+}
+function proximo(){ i++; render(); }
+function anterior(){ i--; render(); }
+function reiniciar(){
+  if(confirm("Deseja reiniciar os flashcards?")) {
+    i = 0; done = [];
+    localStorage.setItem('lrf_card_index', '0');
+    localStorage.setItem('lrf_done', '[]');
+    render();
+  }
+}
+function ir(n){ i=n; render(); }
+function renderGrid(){
+  const g = document.getElementById('grid');
+  g.innerHTML = "";
+  cards.forEach((c,idx)=>{
+    const b = document.createElement('button');
+    b.className = 'dot' + (idx===i?' active':'') + (done.includes(idx)?' done':'');
+    b.textContent = idx+1;
+    b.onclick = (ev)=>{ev.stopPropagation(); ir(idx);};
+    g.appendChild(b);
+  });
+}
+init();
+</script>
+</body>
+</html>
